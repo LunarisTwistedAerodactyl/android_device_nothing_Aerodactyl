@@ -32,3 +32,6 @@ remote_provisioning.strongbox.rkp_only?=1
 
 # Voice assitant
 ro.opa.eligible_device=true
+
+
+ro.paranoid.maintainer=TwistedVis
