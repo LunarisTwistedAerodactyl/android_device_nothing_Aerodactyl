@@ -1,0 +1,592 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java
+index 3f362dfb6c32..856d4c6ddacf 100644
+--- a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java
++++ b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java
+@@ -133,13 +133,19 @@ import java.util.concurrent.Executor;
+ import javax.inject.Inject;
+ 
+ /**
+- * Shows and hides the under-display fingerprint sensor (UDFPS) overlay, handles UDFPS touch events,
++ * Shows and hides the under-display fingerprint sensor (UDFPS) overlay, handles
++ * UDFPS touch events,
+  * and toggles the UDFPS display mode.
+  *
+- * Note that the current architecture is designed so that a single {@link UdfpsController}
+- * controls/manages all UDFPS sensors. In other words, a single controller is registered with
+- * {@link com.android.server.biometrics.sensors.fingerprint.FingerprintService}, and interfaces such
+- * as {@link FingerprintManager#onPointerDown(long, int, int, int, float, float)} or
++ * Note that the current architecture is designed so that a single
++ * {@link UdfpsController}
++ * controls/manages all UDFPS sensors. In other words, a single controller is
++ * registered with
++ * {@link com.android.server.biometrics.sensors.fingerprint.FingerprintService},
++ * and interfaces such
++ * as
++ * {@link FingerprintManager#onPointerDown(long, int, int, int, float, float)}
++ * or
+  * {@link IUdfpsOverlayController#showUdfpsOverlay} should all have
+  * {@code sensorId} parameters.
+  */
+@@ -154,58 +160,97 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+     private final Context mContext;
+     private final Execution mExecution;
+     private final FingerprintManager mFingerprintManager;
+-    @NonNull private final LayoutInflater mInflater;
++    @NonNull
++    private final LayoutInflater mInflater;
+     private final UserActivityNotifier mUserActivityNotifier;
+     private final WindowManager mWindowManager;
+     private final DelayableExecutor mFgExecutor;
+-    @NonNull private final Executor mBiometricExecutor;
+-    @NonNull private final StatusBarStateController mStatusBarStateController;
+-    @NonNull private final KeyguardStateController mKeyguardStateController;
+-    @NonNull private final StatusBarKeyguardViewManager mKeyguardViewManager;
+-    @NonNull private final DumpManager mDumpManager;
+-    @NonNull private final SystemUIDialogManager mDialogManager;
+-    @NonNull private final KeyguardUpdateMonitor mKeyguardUpdateMonitor;
+-    @NonNull private final DeviceEntryFaceAuthInteractor mDeviceEntryFaceAuthInteractor;
+-    @NonNull private final VibratorHelper mVibrator;
+-    @NonNull private final FalsingManager mFalsingManager;
+-    @NonNull private final PowerManager mPowerManager;
+-    @NonNull private final AccessibilityManager mAccessibilityManager;
+-    @NonNull private final ConfigurationController mConfigurationController;
+-    @NonNull private final SystemClock mSystemClock;
+-    @NonNull private final UnlockedScreenOffAnimationController
+-            mUnlockedScreenOffAnimationController;
+-    @NonNull private final LatencyTracker mLatencyTracker;
+-    @VisibleForTesting @NonNull final BiometricDisplayListener mOrientationListener;
+-    @NonNull private final ActivityTransitionAnimator mActivityTransitionAnimator;
+-    @NonNull private final PrimaryBouncerInteractor mPrimaryBouncerInteractor;
+-    @NonNull private final ShadeInteractor mShadeInteractor;
+-    @Nullable private final TouchProcessor mTouchProcessor;
+-    @NonNull private final SessionTracker mSessionTracker;
+-    @NonNull private final Lazy<DeviceEntryUdfpsTouchOverlayViewModel>
+-            mDeviceEntryUdfpsTouchOverlayViewModel;
+-    @NonNull private final Lazy<DefaultUdfpsTouchOverlayViewModel>
+-            mDefaultUdfpsTouchOverlayViewModel;
+-    @NonNull private final Lazy<PromptUdfpsTouchOverlayViewModel>
+-            mPromptUdfpsTouchOverlayViewModel;
+-    @NonNull private final AlternateBouncerInteractor mAlternateBouncerInteractor;
+-    @NonNull private final UdfpsOverlayInteractor mUdfpsOverlayInteractor;
+-    @NonNull private final PowerInteractor mPowerInteractor;
+-    @NonNull private final CoroutineScope mScope;
+-    @NonNull private final InputManager mInputManager;
+-    @NonNull private final AuthController mAuthController;
+-    @NonNull private final SelectedUserInteractor mSelectedUserInteractor;
++    @NonNull
++    private final Executor mBiometricExecutor;
++    @NonNull
++    private final StatusBarStateController mStatusBarStateController;
++    @NonNull
++    private final KeyguardStateController mKeyguardStateController;
++    @NonNull
++    private final StatusBarKeyguardViewManager mKeyguardViewManager;
++    @NonNull
++    private final DumpManager mDumpManager;
++    @NonNull
++    private final SystemUIDialogManager mDialogManager;
++    @NonNull
++    private final KeyguardUpdateMonitor mKeyguardUpdateMonitor;
++    @NonNull
++    private final DeviceEntryFaceAuthInteractor mDeviceEntryFaceAuthInteractor;
++    @NonNull
++    private final VibratorHelper mVibrator;
++    @NonNull
++    private final FalsingManager mFalsingManager;
++    @NonNull
++    private final PowerManager mPowerManager;
++    @NonNull
++    private final AccessibilityManager mAccessibilityManager;
++    @NonNull
++    private final ConfigurationController mConfigurationController;
++    @NonNull
++    private final SystemClock mSystemClock;
++    @NonNull
++    private final UnlockedScreenOffAnimationController mUnlockedScreenOffAnimationController;
++    @NonNull
++    private final LatencyTracker mLatencyTracker;
++    @VisibleForTesting
++    @NonNull
++    final BiometricDisplayListener mOrientationListener;
++    @NonNull
++    private final ActivityTransitionAnimator mActivityTransitionAnimator;
++    @NonNull
++    private final PrimaryBouncerInteractor mPrimaryBouncerInteractor;
++    @NonNull
++    private final ShadeInteractor mShadeInteractor;
++    @Nullable
++    private final TouchProcessor mTouchProcessor;
++    @NonNull
++    private final SessionTracker mSessionTracker;
++    @NonNull
++    private final Lazy<DeviceEntryUdfpsTouchOverlayViewModel> mDeviceEntryUdfpsTouchOverlayViewModel;
++    @NonNull
++    private final Lazy<DefaultUdfpsTouchOverlayViewModel> mDefaultUdfpsTouchOverlayViewModel;
++    @NonNull
++    private final Lazy<PromptUdfpsTouchOverlayViewModel> mPromptUdfpsTouchOverlayViewModel;
++    @NonNull
++    private final AlternateBouncerInteractor mAlternateBouncerInteractor;
++    @NonNull
++    private final UdfpsOverlayInteractor mUdfpsOverlayInteractor;
++    @NonNull
++    private final PowerInteractor mPowerInteractor;
++    @NonNull
++    private final CoroutineScope mScope;
++    @NonNull
++    private final InputManager mInputManager;
++    @NonNull
++    private final AuthController mAuthController;
++    @NonNull
++    private final SelectedUserInteractor mSelectedUserInteractor;
+     private final boolean mIgnoreRefreshRate;
+     private final KeyguardTransitionInteractor mKeyguardTransitionInteractor;
+ 
+-    // Currently the UdfpsController supports a single UDFPS sensor. If devices have multiple
++    // Currently the UdfpsController supports a single UDFPS sensor. If devices have
++    // multiple
+     // sensors, this, in addition to a lot of the code here, will be updated.
+-    @VisibleForTesting @NonNull FingerprintSensorPropertiesInternal mSensorProps;
+-    @VisibleForTesting @NonNull UdfpsOverlayParams mOverlayParams = new UdfpsOverlayParams();
+-    // TODO(b/229290039): UDFPS controller should manage its dimensions on its own. Remove this.
+-    @Nullable private Runnable mAuthControllerUpdateUdfpsLocation;
+-    @Nullable private UdfpsDisplayModeProvider mUdfpsDisplayMode;
++    @VisibleForTesting
++    @NonNull
++    FingerprintSensorPropertiesInternal mSensorProps;
++    @VisibleForTesting
++    @NonNull
++    UdfpsOverlayParams mOverlayParams = new UdfpsOverlayParams();
++    // TODO(b/229290039): UDFPS controller should manage its dimensions on its own.
++    // Remove this.
++    @Nullable
++    private Runnable mAuthControllerUpdateUdfpsLocation;
++    @Nullable
++    private UdfpsDisplayModeProvider mUdfpsDisplayMode;
+ 
+-    // The ID of the pointer for which ACTION_DOWN has occurred. -1 means no pointer is active.
++    // The ID of the pointer for which ACTION_DOWN has occurred. -1 means no pointer
++    // is active.
+     private int mActivePointerId = MotionEvent.INVALID_POINTER_ID;
+     // Whether a pointer has been pilfered for current gesture
+     private boolean mPointerPilfered = false;
+@@ -213,20 +258,27 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+     private long mTouchLogTime;
+     // The timestamp of the most recent log of a touch InteractionEvent.
+     private long mLastTouchInteractionTime;
+-    // Sensor has a capture (good or bad) for this touch. No need to enable the UDFPS display mode
+-    // anymore for this particular touch event. In other words, do not enable the UDFPS mode until
++    // Sensor has a capture (good or bad) for this touch. No need to enable the
++    // UDFPS display mode
++    // anymore for this particular touch event. In other words, do not enable the
++    // UDFPS mode until
+     // the user touches the sensor area again.
+     private boolean mAcquiredReceived;
+ 
+     // The current request from FingerprintService. Null if no current request.
+-    @Nullable UdfpsControllerOverlay mOverlay;
+-
+-    // The fingerprint AOD trigger doesn't provide an ACTION_UP/ACTION_CANCEL event to tell us when
+-    // to turn off high brightness mode. To get around this limitation, the state of the AOD
+-    // interrupt is being tracked and a timeout is used as a last resort to turn off high brightness
++    @Nullable
++    UdfpsControllerOverlay mOverlay;
++
++    // The fingerprint AOD trigger doesn't provide an ACTION_UP/ACTION_CANCEL event
++    // to tell us when
++    // to turn off high brightness mode. To get around this limitation, the state of
++    // the AOD
++    // interrupt is being tracked and a timeout is used as a last resort to turn off
++    // high brightness
+     // mode.
+     private boolean mIsAodInterruptActive;
+-    @Nullable private Runnable mCancelAodFingerUpAction;
++    @Nullable
++    private Runnable mCancelAodFingerUpAction;
+     private boolean mScreenOn;
+     private Runnable mAodInterruptRunnable;
+     private boolean mOnFingerDown;
+@@ -237,20 +289,17 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+     private boolean mKeyguardCallbackRegistered = false;
+ 
+     @VisibleForTesting
+-    public static final VibrationAttributes UDFPS_VIBRATION_ATTRIBUTES =
+-            new VibrationAttributes.Builder()
+-                    // vibration will bypass battery saver mode:
+-                    .setUsage(VibrationAttributes.USAGE_COMMUNICATION_REQUEST)
+-                    .build();
++    public static final VibrationAttributes UDFPS_VIBRATION_ATTRIBUTES = new VibrationAttributes.Builder()
++            // vibration will bypass battery saver mode:
++            .setUsage(VibrationAttributes.USAGE_COMMUNICATION_REQUEST)
++            .build();
+     @VisibleForTesting
+-    public static final VibrationAttributes LOCK_ICON_VIBRATION_ATTRIBUTES =
+-            new VibrationAttributes.Builder()
+-                    .setUsage(VibrationAttributes.USAGE_TOUCH)
+-                    .build();
++    public static final VibrationAttributes LOCK_ICON_VIBRATION_ATTRIBUTES = new VibrationAttributes.Builder()
++            .setUsage(VibrationAttributes.USAGE_TOUCH)
++            .build();
+ 
+     // haptic to use for successful device entry
+-    public static final VibrationEffect EFFECT_CLICK =
+-            VibrationEffect.get(VibrationEffect.EFFECT_CLICK);
++    public static final VibrationEffect EFFECT_CLICK = VibrationEffect.get(VibrationEffect.EFFECT_CLICK);
+ 
+     public static final int LONG_PRESS = HapticFeedbackConstants.LONG_PRESS;
+ 
+@@ -270,23 +319,22 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+         }
+     };
+ 
+-    private ConfigurationController.ConfigurationListener mConfigurationListener =
+-            new ConfigurationController.ConfigurationListener() {
+-                @Override
+-                public void onThemeChanged() {
+-                    updateUdfpsAnimation();
+-                }
++    private ConfigurationController.ConfigurationListener mConfigurationListener = new ConfigurationController.ConfigurationListener() {
++        @Override
++        public void onThemeChanged() {
++            updateUdfpsAnimation();
++        }
+ 
+-                @Override
+-                public void onUiModeChanged() {
+-                    updateUdfpsAnimation();
+-                }
++        @Override
++        public void onUiModeChanged() {
++            updateUdfpsAnimation();
++        }
+ 
+-                @Override
+-                public void onConfigChanged(Configuration newConfig) {
+-                    updateUdfpsAnimation();
+-                }
+-            };
++        @Override
++        public void onConfigChanged(Configuration newConfig) {
++            updateUdfpsAnimation();
++        }
++    };
+ 
+     private final KeyguardUpdateMonitorCallback mKeyguardCallback = new KeyguardUpdateMonitorCallback() {
+         @Override
+@@ -335,34 +383,35 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+             mUdfpsOverlayInteractor.setRequestId(requestId);
+             mFgExecutor.execute(() -> UdfpsController.this.showUdfpsOverlay(
+                     new UdfpsControllerOverlay(
+-                        mContext,
+-                        mInflater,
+-                        mWindowManager,
+-                        mAccessibilityManager,
+-                        mKeyguardUpdateMonitor,
+-                        mKeyguardStateController,
+-                        mUdfpsDisplayMode,
+-                        requestId,
+-                        reason,
+-                        callback,
+-                        (view, event) -> onTouch(
++                            mContext,
++                            mInflater,
++                            mWindowManager,
++                            mAccessibilityManager,
++                            mKeyguardUpdateMonitor,
++                            mKeyguardStateController,
++                            mUdfpsDisplayMode,
+                             requestId,
+-                            event
+-                        ),
+-                        mKeyguardTransitionInteractor,
+-                        mDeviceEntryUdfpsTouchOverlayViewModel,
+-                        mDefaultUdfpsTouchOverlayViewModel,
+-                        mPromptUdfpsTouchOverlayViewModel,
+-                        mShadeInteractor,
+-                        mUdfpsOverlayInteractor,
+-                        mPowerInteractor,
+-                        mScope
+-                    )));
++                            reason,
++                            callback,
++                            (view, event) -> onTouch(
++                                    requestId,
++                                    event),
++                            mKeyguardTransitionInteractor,
++                            mDeviceEntryUdfpsTouchOverlayViewModel,
++                            mDefaultUdfpsTouchOverlayViewModel,
++                            mPromptUdfpsTouchOverlayViewModel,
++                            mShadeInteractor,
++                            mUdfpsOverlayInteractor,
++                            mPowerInteractor,
++                            mScope)));
+         }
+ 
+         @Override
+         public void hideUdfpsOverlay(int sensorId) {
+             mFgExecutor.execute(() -> {
++                // FORCE FIX: Kill HBM brightness immediately
++                UdfpsController.this.tryAodSendFingerUp();
++
+                 if (mKeyguardUpdateMonitor.isFingerprintDetectionRunning()) {
+                     // if we get here, we expect keyguardUpdateMonitor's fingerprintRunningState
+                     // to be updated shortly afterwards
+@@ -377,8 +426,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+         @Override
+         public void onAcquired(
+                 int sensorId,
+-                @BiometricFingerprintConstants.FingerprintAcquired int acquiredInfo
+-        ) {
++                @BiometricFingerprintConstants.FingerprintAcquired int acquiredInfo) {
+             if (isUltrasonic()) {
+                 if (acquiredInfo == FINGERPRINT_ACQUIRED_START) {
+                     mFgExecutor.execute(() -> {
+@@ -412,10 +460,12 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+         }
+ 
+         @Override
+-        public void onEnrollmentProgress(int sensorId, int remaining) { }
++        public void onEnrollmentProgress(int sensorId, int remaining) {
++        }
+ 
+         @Override
+-        public void onEnrollmentHelp(int sensorId) { }
++        public void onEnrollmentHelp(int sensorId) {
++        }
+ 
+         @Override
+         public void setDebugMessage(int sensorId, String message) {
+@@ -453,9 +503,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+          * Debug to show biometric prompt
+          */
+         public void debugBiometricPrompt() {
+-            final BiometricPrompt.AuthenticationCallback authenticationCallback =
+-                    new BiometricPrompt.AuthenticationCallback() {
+-                    };
++            final BiometricPrompt.AuthenticationCallback authenticationCallback = new BiometricPrompt.AuthenticationCallback() {
++            };
+ 
+             final BiometricPrompt biometricPrompt = new BiometricPrompt.Builder(mContext)
+                     .setTitle("Test")
+@@ -480,7 +529,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+     }
+ 
+     /**
+-     * Updates the overlay parameters and reconstructs or redraws the overlay, if necessary.
++     * Updates the overlay parameters and reconstructs or redraws the overlay, if
++     * necessary.
+      *
+      * @param sensorProps   sensor for which the overlay is getting updated.
+      * @param overlayParams See {@link UdfpsOverlayParams}.
+@@ -503,7 +553,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+         }
+     }
+ 
+-    // TODO(b/229290039): UDFPS controller should manage its dimensions on its own. Remove this.
++    // TODO(b/229290039): UDFPS controller should manage its dimensions on its own.
++    // Remove this.
+     public void setAuthControllerUpdateUdfpsLocation(@Nullable Runnable r) {
+         mAuthControllerUpdateUdfpsLocation = r;
+     }
+@@ -617,7 +668,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+             mActivePointerId = MotionEvent.INVALID_POINTER_ID;
+ 
+             // It's possible on some devices to get duplicate touches from both doze and the
+-            // normal touch listener. Don't reset the down in this case to avoid duplicate downs
++            // normal touch listener. Don't reset the down in this case to avoid duplicate
++            // downs
+             if (!mIsAodInterruptActive) {
+                 mOnFingerDown = false;
+             }
+@@ -630,8 +682,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+             return false;
+         }
+ 
+-        final TouchProcessorResult.ProcessedTouch processedTouch =
+-                (TouchProcessorResult.ProcessedTouch) result;
++        final TouchProcessorResult.ProcessedTouch processedTouch = (TouchProcessorResult.ProcessedTouch) result;
+         final NormalizedTouchData data = processedTouch.getTouchData();
+ 
+         boolean shouldPilfer = false;
+@@ -659,8 +710,10 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+ 
+                 // Touch is a valid UDFPS touch. Inform the falsing manager so that the touch
+                 // isn't counted against the falsing algorithm as an accidental touch.
+-                // We do this on the DOWN event instead of CANCEL/UP because the CANCEL/UP events
+-                // get sent too late to this receiver (after the actual cancel/up motions occur),
++                // We do this on the DOWN event instead of CANCEL/UP because the CANCEL/UP
++                // events
++                // get sent too late to this receiver (after the actual cancel/up motions
++                // occur),
+                 // and therefore wouldn't end up being used as part of the falsing algo.
+                 mFalsingManager.isFalseTouch(UDFPS_AUTHENTICATION);
+                 break;
+@@ -689,7 +742,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+         }
+         logBiometricTouch(processedTouch.getEvent(), data);
+ 
+-        // Always pilfer pointers that are within sensor area or when alternate bouncer is showing
++        // Always pilfer pointers that are within sensor area or when alternate bouncer
++        // is showing
+         if (mActivePointerId != MotionEvent.INVALID_POINTER_ID) {
+             shouldPilfer = true;
+         }
+@@ -763,8 +817,9 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+         mInflater = inflater;
+         mUserActivityNotifier = userActivityNotifier;
+         mIgnoreRefreshRate = mContext.getResources()
+-                    .getBoolean(R.bool.config_ignoreUdfpsVote);
+-        // The fingerprint manager is queried for UDFPS before this class is constructed, so the
++                .getBoolean(R.bool.config_ignoreUdfpsVote);
++        // The fingerprint manager is queried for UDFPS before this class is
++        // constructed, so the
+         // fingerprint manager should never be null.
+         mFingerprintManager = checkNotNull(fingerprintManager);
+         mWindowManager = windowManager;
+@@ -851,7 +906,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+     }
+ 
+     /**
+-     * If a11y touchExplorationEnabled, play haptic to signal UDFPS scanning started.
++     * If a11y touchExplorationEnabled, play haptic to signal UDFPS scanning
++     * started.
+      */
+     @VisibleForTesting
+     public void playStartHaptic() {
+@@ -859,8 +915,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+             if (mOverlay != null && mOverlay.getTouchOverlay() != null) {
+                 mVibrator.performHapticFeedback(
+                         mOverlay.getTouchOverlay(),
+-                        HapticFeedbackConstants.CONTEXT_CLICK
+-                );
++                        HapticFeedbackConstants.CONTEXT_CLICK);
+             } else {
+                 Log.e(TAG, "No haptics played. Could not obtain overlay view to perform"
+                         + "vibration. Either the controller overlay is null or has no view");
+@@ -870,8 +925,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+ 
+     @Nullable
+     private FingerprintSensorPropertiesInternal findFirstUdfps() {
+-        for (FingerprintSensorPropertiesInternal props :
+-                mFingerprintManager.getSensorPropertiesInternal()) {
++        for (FingerprintSensorPropertiesInternal props : mFingerprintManager.getSensorPropertiesInternal()) {
+             if (props.isAnyUdfpsType()) {
+                 return props;
+             }
+@@ -971,7 +1025,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+     /**
+      * Request fingerprint scan.
+      *
+-     * This is intended to be called in response to a sensor that triggers an AOD interrupt for the
++     * This is intended to be called in response to a sensor that triggers an AOD
++     * interrupt for the
+      * fingerprint sensor.
+      */
+     void onAodInterrupt(int screenX, int screenY, float major, float minor) {
+@@ -990,8 +1045,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+             if (mOverlay != null && mOverlay.getTouchOverlay() != null) {
+                 mVibrator.performHapticFeedback(
+                         mOverlay.getTouchOverlay(),
+-                        UdfpsController.LONG_PRESS
+-                );
++                        UdfpsController.LONG_PRESS);
+             } else {
+                 Log.e(TAG, "No haptics played. Could not obtain overlay view to perform"
+                         + "vibration. Either the controller overlay is null or has no view");
+@@ -1004,12 +1058,13 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+         mAodInterruptRunnable = () -> {
+             mIsAodInterruptActive = true;
+             // Since the sensor that triggers the AOD interrupt doesn't provide
+-            // ACTION_UP/ACTION_CANCEL,  we need to be careful about not letting the screen
++            // ACTION_UP/ACTION_CANCEL, we need to be careful about not letting the screen
+             // accidentally remain in high brightness mode. As a mitigation, queue a call to
+             // cancel the fingerprint scan.
+             mCancelAodFingerUpAction = mFgExecutor.executeDelayed(this::tryAodSendFingerUp,
+                     AOD_SEND_FINGER_UP_DELAY_MILLIS);
+-            // using a hard-coded value for orientation, time and gestureStart until they are
++            // using a hard-coded value for orientation, time and gestureStart until they
++            // are
+             // available from the sensor.
+             onFingerDown(
+                     requestId,
+@@ -1054,12 +1109,17 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+     }
+ 
+     /**
+-     * The sensor that triggers {@link #onAodInterrupt} doesn't emit ACTION_UP or ACTION_CANCEL
+-     * events, which means the fingerprint gesture created by the AOD interrupt needs to be
++     * The sensor that triggers {@link #onAodInterrupt} doesn't emit ACTION_UP or
++     * ACTION_CANCEL
++     * events, which means the fingerprint gesture created by the AOD interrupt
++     * needs to be
+      * cancelled manually.
+-     * This should be called when authentication either succeeds or fails. Failing to cancel the
+-     * scan will leave the display in the UDFPS mode until the user lifts their finger. On optical
+-     * sensors, this can result in illumination persisting for longer than necessary.
++     * This should be called when authentication either succeeds or fails. Failing
++     * to cancel the
++     * scan will leave the display in the UDFPS mode until the user lifts their
++     * finger. On optical
++     * sensors, this can result in illumination persisting for longer than
++     * necessary.
+      */
+     @VisibleForTesting
+     void tryAodSendFingerUp() {
+@@ -1073,8 +1133,10 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+     }
+ 
+     /**
+-     * Cancels any scheduled AoD finger-up actions without triggered the finger-up action. Only
+-     * call this method if the finger-up event has been guaranteed to have already occurred.
++     * Cancels any scheduled AoD finger-up actions without triggered the finger-up
++     * action. Only
++     * call this method if the finger-up event has been guaranteed to have already
++     * occurred.
+      */
+     @VisibleForTesting
+     void cancelAodSendFingerUpAction() {
+@@ -1168,9 +1230,14 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+ 
+         final View view = mOverlay.getTouchOverlay();
+         if (view != null && isOptical()) {
++            // FIX: Force background black (Alpha 255) to cover the flashbang
++            // The sensor dot will draw on top of this black layer.
++            view.setBackgroundColor(0xFF000000);
++
+             if (mIgnoreRefreshRate) {
+                 dispatchOnUiReady(requestId);
+             } else {
++                // REVERT: We enable the light again so the sensor works
+                 ((UdfpsTouchOverlay) view).configureDisplay(() -> dispatchOnUiReady(requestId));
+             }
+         }
+@@ -1180,7 +1247,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+                 cb.onFingerDown();
+             }
+         }
+-        
++
+         com.android.systemui.util.NTBoosterController.get().acquireUnlockAnimationBoost();
+         showUdfpsAnimation();
+     }
+@@ -1224,6 +1291,11 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+                 }
+             }
+             hideUdfpsAnimation();
++
++            // FIX: Reset background to transparent when finger is lifted
++            if (view != null) {
++                view.setBackgroundColor(0x00000000);
++            }
+         }
+         mOnFingerDown = false;
+         unconfigureDisplay(view);
+@@ -1251,7 +1323,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+      */
+     public interface Callback {
+         /**
+-         * Called onFingerUp events. Will only be called if the finger was previously down.
++         * Called onFingerUp events. Will only be called if the finger was previously
++         * down.
+          */
+         void onFingerUp();
+ 
